@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>خدمات i.k</title>
+  <meta name="description" content="خدمات i.k — متجر رقمي لخدمات وسلع مدفوعة ومجانية">
+  <meta name="theme-color" content="#0b0f1a">
+  <link rel="canonical" href="https://best41311-code.github.io/ik-services/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:site_name" content="خدمات i.k">
+  <meta property="og:title" content="خدمات i.k — متجر رقمي">
+  <meta property="og:description" content="خدمات وسلع رقمية مدفوعة ومجانية. تصفّح واطلب مباشرة عبر تيليغرام.">
+  <meta property="og:url" content="https://best41311-code.github.io/ik-services/">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237c5cff'/%3E%3Ctext x='50' y='66' font-size='52' font-weight='700' text-anchor='middle' fill='white' font-family='sans-serif'%3Eik%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="logo" href="#top" id="logo">خدمات i.k</a>
+      <nav class="nav-links">
+        <a class="hide-sm" href="#paid">المدفوعة</a>
+        <a class="hide-sm" href="#free">المجانية</a>
+        <a class="hide-sm" href="#support">الدعم</a>
+        <button class="btn btn-sm" id="themeBtn" type="button">🌙 ليلي</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="container toolbar" id="toolbar"></div>
+    <section class="stage" id="paid" aria-labelledby="paidTitle">
+      <div class="bg" aria-hidden="true">
+        <div class="blob b1"></div>
+        <div class="blob b2"></div>
+        <div class="bg-word">خدمات i.k</div>
+      </div>
+      <div class="container">
+        <div class="section-head">
+          <h2 id="paidTitle">الخدمات والسلع المدفوعة</h2>
+          <p>اضغط على أي بطاقة لعرض التفاصيل</p>
+        </div>
+        <div class="grid" id="paidGrid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="free" aria-labelledby="freeTitle">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="freeTitle">الخدمات المجانية</h2>
+          <p>خدمات بدون مقابل</p>
+        </div>
+        <div class="grid" id="freeGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="support">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>الدعم الفني والتواصل</h3>
+          <p>تواصل معنا مباشرة عبر تيليغرام <span dir="ltr" id="supportUser">@Ishakkax</span></p>
+        </div>
+        <div class="actions">
+          <a class="btn" id="supportBtn" href="https://t.me/Ishakkax" target="_blank" rel="noopener noreferrer">💬 تواصل مع الدعم</a>
+          <button class="btn btn-primary" id="sellBtn" type="button">هل تريد بيع شيء؟</button>
+        </div>
+      </div>
+      <p class="copy">© <span id="year"></span> <span id="footTitle">خدمات i.k</span> — جميع الحقوق محفوظة</p>
+    </div>
+  </footer>
+
+  <div id="modalRoot"></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="lib.js"></script>
+  <script src="store-2.js"></script>
+  <script src="app-2.js"></script>
+</body>
+</html>
