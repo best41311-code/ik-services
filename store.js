@@ -86,6 +86,16 @@
       var db = loadLocal(); db.items = db.items.filter(function (x) { return x.id !== id; }); saveLocal(db);
     },
 
+    // ===== رفع الصور (Supabase Storage) =====
+    uploadImage: async function (blob) {
+      if (!sb) throw new Error('رفع الصور من الهاتف يعمل في وضع Supabase فقط');
+      var path = uid() + '.jpg';
+      var r = await sb.storage.from('images').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+      fail(r.error);
+      var u = sb.storage.from('images').getPublicUrl(path);
+      return u.data.publicUrl;
+    },
+
     // ===== الرسائل المنبثقة =====
     getPopups: async function () {
       if (sb) {
