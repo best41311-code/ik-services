@@ -24,6 +24,7 @@
       <nav class="nav-links">
         <a class="hide-sm" href="#paid">المدفوعة</a>
         <a class="hide-sm" href="#free">المجانية</a>
+        <a class="hide-sm" href="#apps">ألعاب وتطبيقات</a>
         <a class="hide-sm" href="#support">الدعم</a>
         <button class="btn btn-sm" id="themeBtn" type="button">🌙 ليلي</button>
       </nav>
@@ -56,6 +57,20 @@
         <div class="grid" id="freeGrid"></div>
       </div>
     </section>
+
+    <section class="section" id="apps" aria-labelledby="appsTitle" hidden>
+      <div class="container">
+        <div class="section-head">
+          <h2 id="appsTitle">ألعاب وتطبيقات</h2>
+          <p>صور ووصف ورابط تحميل مباشر</p>
+        </div>
+        <div class="grid" id="appsGrid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="custom" aria-label="طلب خدمة مخصصة">
+      <div class="container" id="customBox"></div>
+    </section>
   </main>
 
   <footer class="footer" id="support">
@@ -70,6 +85,10 @@
           <button class="btn btn-primary" id="sellBtn" type="button">هل تريد بيع شيء؟</button>
         </div>
       </div>
+      <nav class="footer-links" aria-label="روابط مهمة">
+        <a href="about.html">من نحن</a>
+        <a href="privacy.html">سياسة الخصوصية</a>
+      </nav>
       <p class="copy">© <span id="year"></span> <span id="footTitle">خدمات i.k</span> — جميع الحقوق محفوظة</p>
     </div>
   </footer>

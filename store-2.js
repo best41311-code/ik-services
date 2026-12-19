@@ -14,7 +14,9 @@
   var DEFAULTS = {
     site_title: 'خدمات i.k',
     welcome_message: 'أهلاً بك في خدمات i.k 👋',
-    support_url: C.TELEGRAM_URL || 'https://t.me/Ishakkax'
+    support_url: C.TELEGRAM_URL || 'https://t.me/Ishakkax',
+    announcement: '',
+    whatsapp: ''
   };
 
   function uid() {
@@ -28,11 +30,12 @@
     var now = Date.now();
     var db = {
       items: [
-        { id: uid(), title: 'تصميم شعار احترافي', price: 3000, type: 'paid', tag: 'تصميم', image: img('ik1'), gallery: [img('ik1b'), img('ik1c')], description: 'تصميم شعار فريد لعلامتك التجارية مع ملفات جاهزة بصيغ متعددة.', created_at: now },
-        { id: uid(), title: 'إنشاء موقع تعريفي', price: 15000, type: 'paid', tag: 'برمجة', image: img('ik2'), gallery: [img('ik2b')], description: 'موقع سريع ومتجاوب مع الهاتف مع لوحة تحكم بسيطة.', created_at: now - 1 },
-        { id: uid(), title: 'استشارة مجانية', price: 0, type: 'free', tag: 'استشارة', image: img('ik3'), gallery: [], description: 'استشارة قصيرة مجانية حول فكرة مشروعك الرقمي.', created_at: now - 2 }
+        { id: uid(), title: 'تصميم شعار احترافي', price: 30, type: 'paid', tag: 'تصميم', image: img('ik1'), gallery: [img('ik1b'), img('ik1c')], description: 'تصميم شعار فريد لعلامتك التجارية مع ملفات جاهزة بصيغ متعددة.', duration: '3 أيام', stock: null, created_at: now },
+        { id: uid(), title: 'إنشاء موقع تعريفي', price: 150, type: 'paid', tag: 'برمجة', image: img('ik2'), gallery: [img('ik2b')], description: 'موقع سريع ومتجاوب مع الهاتف مع لوحة تحكم بسيطة.', duration: '7 أيام', stock: 3, created_at: now - 1 },
+        { id: uid(), title: 'استشارة مجانية', price: 0, type: 'free', tag: 'استشارة', image: img('ik3'), gallery: [], description: 'استشارة قصيرة مجانية حول فكرة مشروعك الرقمي.', duration: '15 دقيقة', stock: null, created_at: now - 2 }
       ],
       popups: [{ id: uid(), message: 'مرحباً بك! تصفّح خدماتنا وتواصل معنا مباشرة عبر تيليغرام.', active: true, created_at: now }],
+      offers: [], reviews: [], downloads: [],
       settings: {},
       visits: 0
     };
@@ -40,7 +43,10 @@
     return db;
   }
   function loadLocal() {
-    try { var d = JSON.parse(localStorage.getItem(LS)); if (d && d.items) return d; } catch (e) {}
+    try {
+      var d = JSON.parse(localStorage.getItem(LS));
+      if (d && d.items) { d.offers = d.offers || []; d.reviews = d.reviews || []; d.downloads = d.downloads || []; return d; }
+    } catch (e) {}
     return seed();
   }
   function saveLocal(d) { try { localStorage.setItem(LS, JSON.stringify(d)); } catch (e) {} }
@@ -50,7 +56,26 @@
       id: r.id, title: r.title, price: Number(r.price) || 0, type: r.type === 'free' ? 'free' : 'paid',
       tag: r.tag || '', image: r.image || '', gallery: Array.isArray(r.gallery) ? r.gallery : [],
       description: r.description || '', created_at: r.created_at,
+      duration: r.duration || '',
+      stock: (r.stock === null || r.stock === undefined || r.stock === '') ? null : Math.max(0, Math.floor(Number(r.stock)) || 0),
       views: Number(r.views) || 0, orders: Number(r.orders) || 0
+    };
+  }
+  function normOffer(o) {
+    return {
+      id: o.id, title: o.title || '', message: o.message || '',
+      discount: Math.min(90, Math.max(0, Math.floor(Number(o.discount)) || 0)),
+      item_id: o.item_id || null, active: !!o.active, ends_at: o.ends_at || null, created_at: o.created_at
+    };
+  }
+  function normDl(r) {
+    return { id: r.id, title: r.title, kind: r.kind === 'game' ? 'game' : 'app', description: r.description || '', image: r.image || '',
+      gallery: Array.isArray(r.gallery) ? r.gallery : [], link: r.link || '', platform: r.platform || '', version: r.version || '', size: r.size || '', created_at: r.created_at };
+  }
+  function normReview(r) {
+    return {
+      id: r.id, item_id: r.item_id, name: r.name || '', rating: Math.min(5, Math.max(1, Math.floor(Number(r.rating)) || 5)),
+      comment: r.comment || '', approved: !!r.approved, created_at: r.created_at
     };
   }
   function fail(error) { if (error) throw new Error(error.message || 'خطأ في قاعدة البيانات'); }
@@ -79,7 +104,10 @@
       return loadLocal().items.map(norm).sort(function (a, b) { return b.created_at - a.created_at; });
     },
     saveItem: async function (it) {
-      var row = { title: it.title, price: it.price, type: it.type, tag: it.tag || null, image: it.image, gallery: it.gallery, description: it.description };
+      var row = {
+        title: it.title, price: it.price, type: it.type, tag: it.tag || null, image: it.image, gallery: it.gallery,
+        description: it.description, duration: it.duration || null, stock: (it.stock === null || it.stock === undefined) ? null : it.stock
+      };
       if (sb) {
         var old = null;
         if (it.id) {
@@ -97,9 +125,9 @@
       }
       var db = loadLocal();
       if (it.id) {
-        db.items = db.items.map(function (x) { return x.id === it.id ? Object.assign({}, x, row, { tag: row.tag || '' }) : x; });
+        db.items = db.items.map(function (x) { return x.id === it.id ? Object.assign({}, x, row, { tag: row.tag || '', duration: row.duration || '' }) : x; });
       } else {
-        db.items.push(Object.assign({ id: uid(), created_at: Date.now() }, row, { tag: row.tag || '' }));
+        db.items.push(Object.assign({ id: uid(), created_at: Date.now() }, row, { tag: row.tag || '', duration: row.duration || '' }));
       }
       saveLocal(db);
     },
@@ -110,7 +138,11 @@
         if (g.data) await removeFiles([g.data.image].concat(g.data.gallery || []).map(storagePath).filter(Boolean));
         return;
       }
-      var db = loadLocal(); db.items = db.items.filter(function (x) { return x.id !== id; }); saveLocal(db);
+      var db = loadLocal();
+      db.items = db.items.filter(function (x) { return x.id !== id; });
+      db.offers = db.offers.filter(function (x) { return x.item_id !== id; });
+      db.reviews = db.reviews.filter(function (x) { return x.item_id !== id; });
+      saveLocal(db);
     },
 
     // تتبّع مشاهدات السلعة وضغطات الطلب (kind: 'view' | 'order')
@@ -135,6 +167,100 @@
       fail(r.error);
       var u = sb.storage.from('images').getPublicUrl(path);
       return u.data.publicUrl;
+    },
+
+    // ===== العروض والتخفيضات =====
+    getOffers: async function () {
+      if (sb) {
+        var r = await sb.from('offers').select('*').order('created_at', { ascending: false });
+        fail(r.error); return (r.data || []).map(normOffer);
+      }
+      return loadLocal().offers.map(normOffer);
+    },
+    saveOffer: async function (o) {
+      var row = { title: o.title, message: o.message || null, discount: o.discount, item_id: o.item_id || null, active: !!o.active, ends_at: o.ends_at || null };
+      if (sb) {
+        var q = o.id ? sb.from('offers').update(row).eq('id', o.id) : sb.from('offers').insert(row);
+        var r = await q; fail(r.error); return;
+      }
+      var db = loadLocal();
+      if (o.id) db.offers = db.offers.map(function (x) { return x.id === o.id ? Object.assign({}, x, row) : x; });
+      else db.offers.push(Object.assign({ id: uid(), created_at: Date.now() }, row));
+      saveLocal(db);
+    },
+    deleteOffer: async function (id) {
+      if (sb) { var r = await sb.from('offers').delete().eq('id', id); fail(r.error); return; }
+      var db = loadLocal(); db.offers = db.offers.filter(function (x) { return x.id !== id; }); saveLocal(db);
+    },
+
+    // ===== ألعاب وتطبيقات =====
+    getDownloads: async function () {
+      if (sb) {
+        var r = await sb.from('downloads').select('*').order('created_at', { ascending: false });
+        fail(r.error); return (r.data || []).map(normDl);
+      }
+      return loadLocal().downloads.map(normDl).reverse();
+    },
+    saveDownload: async function (d) {
+      var row = { title: d.title, kind: d.kind === 'game' ? 'game' : 'app', description: d.description || null, image: d.image, gallery: d.gallery || [],
+        link: d.link, platform: d.platform || null, version: d.version || null, size: d.size || null };
+      if (sb) {
+        var old = null;
+        if (d.id) { var o = await sb.from('downloads').select('image,gallery').eq('id', d.id).maybeSingle(); old = o.data; }
+        var q = d.id ? sb.from('downloads').update(row).eq('id', d.id) : sb.from('downloads').insert(row);
+        var r = await q; fail(r.error);
+        if (old) {
+          var keep = [row.image].concat(row.gallery).map(storagePath).filter(Boolean);
+          await removeFiles([old.image].concat(old.gallery || []).map(storagePath).filter(function (p) { return p && keep.indexOf(p) < 0; }));
+        }
+        return;
+      }
+      var db = loadLocal();
+      if (d.id) db.downloads = db.downloads.map(function (x) { return x.id === d.id ? Object.assign({}, x, row) : x; });
+      else db.downloads.push(Object.assign({ id: uid(), created_at: Date.now() }, row));
+      saveLocal(db);
+    },
+    deleteDownload: async function (id) {
+      if (sb) {
+        var g = await sb.from('downloads').select('image,gallery').eq('id', id).maybeSingle();
+        var r = await sb.from('downloads').delete().eq('id', id); fail(r.error);
+        if (g.data) await removeFiles([g.data.image].concat(g.data.gallery || []).map(storagePath).filter(Boolean));
+        return;
+      }
+      var db = loadLocal(); db.downloads = db.downloads.filter(function (x) { return x.id !== id; }); saveLocal(db);
+    },
+
+    // ===== التقييمات =====
+    getReviews: async function (itemId) {
+      if (sb) {
+        var r = await sb.from('reviews').select('*').eq('item_id', itemId).eq('approved', true).order('created_at', { ascending: false }).limit(30);
+        fail(r.error); return (r.data || []).map(normReview);
+      }
+      return loadLocal().reviews.filter(function (x) { return x.item_id === itemId && x.approved; }).map(normReview).reverse();
+    },
+    submitReview: async function (rv) {
+      var row = { item_id: rv.item_id, name: rv.name, rating: rv.rating, comment: rv.comment || null };
+      if (sb) { var r = await sb.from('reviews').insert(row); fail(r.error); return; }
+      var db = loadLocal();
+      db.reviews.push(Object.assign({ id: uid(), approved: false, created_at: Date.now() }, row));
+      saveLocal(db);
+    },
+    getAllReviews: async function () {
+      if (sb) {
+        var r = await sb.from('reviews').select('*').order('created_at', { ascending: false });
+        fail(r.error); return (r.data || []).map(normReview);
+      }
+      return loadLocal().reviews.map(normReview).reverse();
+    },
+    setReviewApproved: async function (id, approved) {
+      if (sb) { var r = await sb.from('reviews').update({ approved: !!approved }).eq('id', id); fail(r.error); return; }
+      var db = loadLocal();
+      db.reviews = db.reviews.map(function (x) { return x.id === id ? Object.assign({}, x, { approved: !!approved }) : x; });
+      saveLocal(db);
+    },
+    deleteReview: async function (id) {
+      if (sb) { var r = await sb.from('reviews').delete().eq('id', id); fail(r.error); return; }
+      var db = loadLocal(); db.reviews = db.reviews.filter(function (x) { return x.id !== id; }); saveLocal(db);
     },
 
     // ===== الرسائل المنبثقة =====
@@ -178,6 +304,19 @@
         var r = await sb.from('settings').upsert(rows); fail(r.error); return;
       }
       var db = loadLocal(); db.settings = Object.assign(db.settings || {}, obj); saveLocal(db);
+    },
+
+    // ===== نسخة احتياطية =====
+    exportAll: async function () {
+      return {
+        exported_at: new Date().toISOString(),
+        items: await store.getItems(),
+        offers: await store.getOffers(),
+        reviews: await store.getAllReviews(),
+        downloads: await store.getDownloads(),
+        popups: await store.getPopups(),
+        settings: await store.getSettings()
+      };
     },
 
     // ===== الإحصائيات =====
